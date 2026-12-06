@@ -123,6 +123,25 @@ CREATE VIEW public.vw_choques_horarios_base AS
      JOIN public.cursos c ON t.curso_id = c.id
      JOIN public.versoes_grade v ON a.versao_id = v.id
  ),
+ aulas_por_faixa_temporal AS (
+     -- Cada faixa representa um período simultâneo. MODULO_2 atravessa a
+     -- fronteira entre semestres, por isso é avaliado separadamente com cada um.
+     SELECT a.*, 'M1_SEM1'::text AS faixa_temporal
+       FROM aulas_com_tempo a
+      WHERE a.tempo_categoria IN ('MODULO_1', 'SUPERIOR_SEM1', 'INTEGRAL')
+     UNION ALL
+     SELECT a.*, 'M2_SEM1'::text AS faixa_temporal
+       FROM aulas_com_tempo a
+      WHERE a.tempo_categoria IN ('MODULO_2', 'SUPERIOR_SEM1', 'INTEGRAL')
+     UNION ALL
+     SELECT a.*, 'M2_SEM2'::text AS faixa_temporal
+       FROM aulas_com_tempo a
+      WHERE a.tempo_categoria IN ('MODULO_2', 'SUPERIOR_SEM2', 'INTEGRAL')
+     UNION ALL
+     SELECT a.*, 'M3_SEM2'::text AS faixa_temporal
+       FROM aulas_com_tempo a
+      WHERE a.tempo_categoria IN ('MODULO_3', 'SUPERIOR_SEM2', 'INTEGRAL')
+ ),
  descansos_encontrados AS (
      SELECT a1.id AS id_aula_dia_1,
             a2.id AS id_aula_dia_2,
@@ -146,11 +165,12 @@ CREATE VIEW public.vw_choques_horarios_base AS
      SELECT a.professor_id,
             a.dia_semana,
             a.versao_id,
-            a.tempo_categoria
-       FROM aulas_com_tempo a
+            a.faixa_temporal
+       FROM aulas_por_faixa_temporal a
        JOIN public.slots_horarios s ON a.slot_horario_id = s.id
       WHERE a.professor_id IS NOT NULL
-      GROUP BY a.professor_id, a.dia_semana, a.versao_id, a.tempo_categoria
+      GROUP BY a.professor_id, a.dia_semana,
+               a.versao_id, a.faixa_temporal
      HAVING count(DISTINCT s.turno) >= 3
  ),
  aulas_geminadas AS (
@@ -241,11 +261,11 @@ CREATE VIEW public.vw_choques_horarios_base AS
     NULL::uuid AS id_aula_conflito,
     'LIMITE_TURNOS'::text AS tipo_choque,
     NULL::text AS mensagem_customizada
-   FROM aulas_com_tempo a
+   FROM aulas_por_faixa_temporal a
    JOIN turnos_por_dia t ON a.professor_id = t.professor_id 
       AND lower(a.dia_semana::text) = lower(t.dia_semana::text) 
       AND a.versao_id = t.versao_id
-      AND public.fn_conflitam_tempo(a.tempo_categoria, t.tempo_categoria)
+      AND a.faixa_temporal = t.faixa_temporal
  UNION ALL
  -- 6. INDISPONIBILIDADE DO PROFESSOR
  SELECT a.id AS id_aula_foco,
