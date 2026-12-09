@@ -227,11 +227,37 @@ interface PDFHorariosProps {
 
 export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }: PDFHorariosProps) => {
   const logoUrl = originUrl ? `${originUrl}/logo-ifnmg.png` : "/logo-ifnmg.png";
+  const calcularEscalaFontes = (pagina: any) => {
+    const quantidadeIntervalos = pagina.slots.slice(1).filter(
+      (slot: any, slotIndex: number) =>
+        slot.hora_inicio !== pagina.slots[slotIndex].hora_fim,
+    ).length;
+    const maiorChoque = Math.max(
+      1,
+      ...diasSemana.flatMap((dia) =>
+        pagina.slots.map(
+          (slot: any) =>
+            pagina.aulas.filter(
+              (aula: any) =>
+                aula.dia_semana === dia.id &&
+                String(aula.slot_horario_id) === String(slot.id),
+            ).length,
+        ),
+      ),
+    );
+    const linhasTabela = pagina.slots.length + quantidadeIntervalos;
+    return Math.max(
+      0.5,
+      Math.min(1, Math.sqrt(8 / linhasTabela), 1 / Math.sqrt(maiorChoque)),
+    );
+  };
 
   return (
     <Document>
-      {paginas.map((pagina: any, pageIndex: number) => (
-        <Page
+      {paginas.map((pagina: any, pageIndex: number) => {
+        const escalaFontes = calcularEscalaFontes(pagina);
+        return (
+          <Page
           key={`page-${pageIndex}`}
           size="A4"
           orientation="landscape"
@@ -243,22 +269,22 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
             <View style={styles.headerLogoRow}>
               <Image src={logoUrl} style={styles.logo} />
               <View style={styles.headerTitleBlock}>
-                <Text style={styles.headerInstText}>
+                <Text style={[styles.headerInstText, { fontSize: 10 * escalaFontes }]}>
                   INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA
                 </Text>
-                <Text style={styles.headerCampusText}>
+                <Text style={[styles.headerCampusText, { fontSize: 9 * escalaFontes }]}>
                   NORTE DE MINAS GERAIS - Campus Januária
                 </Text>
               </View>
             </View>
 
-            <Text style={styles.headerDeptText}>
+            <Text style={[styles.headerDeptText, { fontSize: 10 * escalaFontes }]}>
               DEPARTAMENTO DE ENSINO SUPERIOR
             </Text>
-            <Text style={styles.headerCursoText}>
+            <Text style={[styles.headerCursoText, { fontSize: 10 * escalaFontes }]}>
               COORDENAÇÃO DE CURSO {pagina.turma.curso_nome}
             </Text>
-            <Text style={styles.headerTurmaText}>
+            <Text style={[styles.headerTurmaText, { fontSize: 12 * escalaFontes }]}>
               {pagina.turma.codigo} - {pagina.turnoNome} -{" "}
               {formatarSemestreInteligente(
                 versaoAtivaDetalhes?.semestre,
@@ -272,7 +298,7 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
             {/* Thead */}
             <View style={styles.tableHeaderRow}>
               <View style={styles.tableColHeaderTime}>
-                <Text style={styles.headerText}>HORÁRIO</Text>
+                <Text style={[styles.headerText, { fontSize: 8 * escalaFontes }]}>HORÁRIO</Text>
               </View>
               {diasSemana.map((d, index) => (
                 <View
@@ -283,7 +309,7 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
                       : styles.tableColHeaderDay
                   }
                 >
-                  <Text style={styles.headerText}>{d.nome}</Text>
+                  <Text style={[styles.headerText, { fontSize: 8 * escalaFontes }]}>{d.nome}</Text>
                 </View>
               ))}
             </View>
@@ -297,7 +323,7 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
                   intervalo = (
                     <View key={`intervalo-${slotIndex}`} style={styles.tableRowIntervalo}>
                       <View style={{ width: "100%" }}>
-                        <Text style={styles.intervalText}>INTERVALO</Text>
+                        <Text style={[styles.intervalText, { fontSize: 8 * escalaFontes }]}>INTERVALO</Text>
                       </View>
                     </View>
                   );
@@ -317,8 +343,8 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
                         isLastSlot ? { borderBottomWidth: 0 } : {},
                       ]}
                     >
-                      <Text style={styles.timeTextBig}>{slotIndex + 1}º</Text>
-                      <Text style={styles.timeTextSmall}>
+                      <Text style={[styles.timeTextBig, { fontSize: 11 * escalaFontes }]}>{slotIndex + 1}º</Text>
+                      <Text style={[styles.timeTextSmall, { fontSize: 9 * escalaFontes }]}>
                         {formatarHora(slot.hora_inicio)}-
                         {formatarHora(slot.hora_fim)}
                       </Text>
@@ -326,7 +352,7 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
 
                     {/* Células Dias */}
                     {diasSemana.map((dia, index) => {
-                      const aula = pagina.aulas.find(
+                      const aulas = pagina.aulas.filter(
                         (a: any) =>
                           a.dia_semana === dia.id &&
                           String(a.slot_horario_id) === String(slot.id)
@@ -343,19 +369,45 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
                             isLastSlot ? { borderBottomWidth: 0 } : {},
                           ]}
                         >
-                          {aula ? (
-                            <View style={styles.aulaBox}>
-                              <Text style={styles.discText}>
+                          {aulas.map((aula: any, aulaIndex: number) => (
+                            <View
+                              key={aula.id ?? `${aula.disciplina_id}-${aulaIndex}`}
+                              style={[
+                                styles.aulaBox,
+                                {
+                                  marginBottom:
+                                    aulaIndex < aulas.length - 1
+                                      ? 4 * escalaFontes
+                                      : 0,
+                                  borderTopWidth:
+                                    aulaIndex > 0 ? 0.5 * escalaFontes : 0,
+                                  borderTopColor: "#d1d5db",
+                                  paddingTop:
+                                    aulaIndex > 0 ? 2 * escalaFontes : 0,
+                                },
+                              ]}
+                            >
+                              <Text style={[styles.discText, { fontSize: 9 * escalaFontes }]}>
                                 {aula.disciplina_nome}
                               </Text>
-                              <Text style={styles.salaText}>
+                              <Text
+                                style={[
+                                  styles.salaText,
+                                  { fontSize: 8 * escalaFontes },
+                                ]}
+                              >
                                 {aula.espaco_nome}
                               </Text>
-                              <Text style={styles.profText}>
+                              <Text
+                                style={[
+                                  styles.profText,
+                                  { fontSize: 8 * escalaFontes },
+                                ]}
+                              >
                                 {aula.professor_nome}
                               </Text>
                             </View>
-                          ) : null}
+                          ))}
                         </View>
                       );
                     })}
@@ -365,8 +417,9 @@ export const PDFHorariosDocument = ({ paginas, versaoAtivaDetalhes, originUrl }:
             })}
             </View>
           </View>
-        </Page>
-      ))}
+          </Page>
+        );
+      })}
     </Document>
   );
 };

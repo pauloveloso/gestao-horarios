@@ -873,8 +873,11 @@ export default function ReservasPage() {
                             <CheckCircle2 className="w-6 h-6 text-green-500 mx-auto" />
                             <div>
                               <p className="font-black text-sm">
-                                Encontrámos {espacosDisponiveis.length} espaços
-                                livres!
+                                Encontramos {espacosDisponiveis.length}{" "}
+                                {espacosDisponiveis.length === 1
+                                  ? "espaço livre"
+                                  : "espaços livres"}
+                                !
                               </p>
                               <p className="text-xs">
                                 Para o dia{" "}

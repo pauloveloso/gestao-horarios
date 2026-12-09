@@ -236,6 +236,29 @@ export default function QuadrosHorariosPage() {
   };
 
   const QuadroHorario = ({ pagina, index }: { pagina: any; index: number }) => {
+    const quantidadeIntervalos = pagina.slots.slice(1).filter(
+      (slot: any, slotIndex: number) =>
+        slot.hora_inicio !== pagina.slots[slotIndex].hora_fim,
+    ).length;
+    const maiorChoque = Math.max(
+      1,
+      ...diasSemana.flatMap((dia) =>
+        pagina.slots.map(
+          (slot: any) =>
+            pagina.aulas.filter(
+              (aula: any) =>
+                aula.dia_semana === dia.id &&
+                String(aula.slot_horario_id) === String(slot.id),
+            ).length,
+        ),
+      ),
+    );
+    const linhasTabela = pagina.slots.length + quantidadeIntervalos;
+    const escalaFontes = Math.max(
+      0.5,
+      Math.min(1, Math.sqrt(8 / linhasTabela), 1 / Math.sqrt(maiorChoque)),
+    );
+
     return (
       <div
         id={`quadro-pdf-${index}`}
@@ -249,22 +272,37 @@ export default function QuadrosHorariosPage() {
               className="h-10 w-auto object-contain block"
             />
             <div>
-              <h1 className="font-bold text-sm uppercase leading-tight">
+              <h1
+                style={{ fontSize: `${14 * escalaFontes}px` }}
+                className="font-bold uppercase leading-tight"
+              >
                 INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA
               </h1>
-              <h2 className="font-bold text-xs uppercase leading-tight">
+              <h2
+                style={{ fontSize: `${12 * escalaFontes}px` }}
+                className="font-bold uppercase leading-tight"
+              >
                 NORTE DE MINAS GERAIS - Campus Januária
               </h2>
             </div>
           </div>
 
-          <h3 className="font-bold text-sm uppercase tracking-wide mt-1">
+          <h3
+            style={{ fontSize: `${14 * escalaFontes}px` }}
+            className="font-bold uppercase tracking-wide mt-1"
+          >
             DEPARTAMENTO DE ENSINO SUPERIOR
           </h3>
-          <h4 className="font-bold text-sm uppercase">
+          <h4
+            style={{ fontSize: `${14 * escalaFontes}px` }}
+            className="font-bold uppercase"
+          >
             COORDENAÇÃO DE CURSO {pagina.turma.curso_nome}
           </h4>
-          <p className="font-black text-[14px] mt-1 tracking-wider text-black uppercase">
+          <p
+            style={{ fontSize: `${14 * escalaFontes}px` }}
+            className="font-black mt-1 tracking-wider text-black uppercase"
+          >
             {pagina.turma.codigo} - {pagina.turnoNome} -{" "}
             {formatarSemestreInteligente(
               versaoAtivaDetalhes?.semestre,
@@ -277,13 +315,14 @@ export default function QuadrosHorariosPage() {
           <table className="w-full border-collapse border border-black text-xs h-full">
             <thead>
               <tr className="bg-gray-200 font-bold h-6">
-                <th className="border border-black py-0 px-1 w-24 text-center text-[11px] leading-none">
+                <th style={{ fontSize: `${11 * escalaFontes}px` }} className="border border-black py-0 px-1 w-24 text-center leading-none">
                   HORÁRIO
                 </th>
                 {diasSemana.map((dia) => (
                   <th
                     key={dia.id}
-                    className="border border-black py-0 px-1 uppercase text-center text-[11px] leading-none"
+                    style={{ fontSize: `${11 * escalaFontes}px` }}
+                    className="border border-black py-0 px-1 uppercase text-center leading-none"
                   >
                     {dia.nome}
                   </th>
@@ -303,7 +342,8 @@ export default function QuadrosHorariosPage() {
                       >
                         <td
                           colSpan={6}
-                          className="border border-black py-0 px-1 text-center uppercase tracking-widest text-[10px] leading-none"
+                          style={{ fontSize: `${10 * escalaFontes}px` }}
+                          className="border border-black py-0 px-1 text-center uppercase tracking-widest leading-none"
                         >
                           INTERVALO
                         </td>
@@ -316,16 +356,19 @@ export default function QuadrosHorariosPage() {
                   <React.Fragment key={slot.id}>
                     {intervalo}
                     <tr>
-                      <td className="border border-black p-1 text-center font-bold align-middle bg-gray-50/30 text-[15px]">
+                      <td
+                  style={{ fontSize: `${15 * escalaFontes}px` }}
+                  className="border border-black p-1 text-center font-bold align-middle bg-gray-50/30"
+                >
                         {index + 1}º
                         <br />
-                        <span className="font-normal text-[12px]">
+                        <span style={{ fontSize: `${12 * escalaFontes}px` }} className="font-normal">
                           {formatarHora(slot.hora_inicio)}-
                           {formatarHora(slot.hora_fim)}
                         </span>
                       </td>
                       {diasSemana.map((dia) => {
-                        const aula = pagina.aulas.find(
+                        const aulas = pagina.aulas.filter(
                           (a: any) =>
                             a.dia_semana === dia.id &&
                             String(a.slot_horario_id) === String(slot.id),
@@ -336,19 +379,36 @@ export default function QuadrosHorariosPage() {
                             key={dia.id}
                             className="border border-black p-1 align-middle text-center w-1/5 bg-white"
                           >
-                            {aula ? (
-                              <div className="flex flex-col h-full justify-center items-center text-center gap-1">
-                                <span className="font-bold text-[13px] leading-tight">
+                            {aulas.map((aula: any, aulaIndex: number) => (
+                              <div
+                                key={aula.id ?? `${aula.disciplina_id}-${aulaIndex}`}
+                                style={{
+                                  borderTop:
+                                    aulaIndex > 0
+                                      ? `${0.5 * escalaFontes}px solid #d1d5db`
+                                      : undefined,
+                                  paddingTop:
+                                    aulaIndex > 0
+                                      ? `${2 * escalaFontes}px`
+                                      : undefined,
+                                  marginTop:
+                                    aulaIndex > 0
+                                      ? `${2 * escalaFontes}px`
+                                      : undefined,
+                                }}
+                                className="flex flex-col justify-center items-center text-center gap-1"
+                              >
+                                <span style={{ fontSize: `${13 * escalaFontes}px` }} className="font-bold leading-tight">
                                   {aula.disciplina_nome}
                                 </span>
-                                <span className="text-[11px] text-gray-700 leading-tight">
+                                <span style={{ fontSize: `${11 * escalaFontes}px` }} className="text-gray-700 leading-tight">
                                   {aula.espaco_nome}
                                 </span>
-                                <span className="text-[11px] text-gray-800 font-medium leading-tight">
+                                <span style={{ fontSize: `${11 * escalaFontes}px` }} className="text-gray-800 font-medium leading-tight">
                                   {aula.professor_nome}
                                 </span>
                               </div>
-                            ) : null}
+                            ))}
                           </td>
                         );
                       })}

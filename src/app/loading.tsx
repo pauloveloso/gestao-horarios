@@ -10,9 +10,9 @@ export default function Loading() {
       {/* Texto com efeito de pulsação suave */}
       <div className="flex flex-col items-center gap-1">
         <h3 className="text-lg font-bold text-gray-700 animate-pulse">
-          A carregar...
+          Carregando...
         </h3>
-        <p className="text-sm text-gray-500">A preparar os dados do sistema</p>
+        <p className="text-sm text-gray-500">Preparando os dados do sistema</p>
       </div>
     </div>
   );

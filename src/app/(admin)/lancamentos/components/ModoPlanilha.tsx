@@ -593,7 +593,7 @@ export default function ModoPlanilha({
           </h2>
           <p className="text-sm text-gray-500">
             {isProcessando
-              ? "A processar..."
+              ? "Processando..."
               : `${linhas.length} linha(s) exibida(s)`}
           </p>
         </div>
