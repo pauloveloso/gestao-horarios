@@ -102,7 +102,7 @@ export default function QuadrosHorariosPage() {
       setCarregando(true);
       try {
         const versoesDoSemestre = versoes.filter(
-          (v) => v.semestre === semestreSelecionado,
+          (v) => v.semestre === semestreSelecionado && v.status === "PUBLICADA",
         );
         if (versoesDoSemestre.length === 0) {
           setPaginas([]);
