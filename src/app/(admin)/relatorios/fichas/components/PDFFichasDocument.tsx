@@ -315,6 +315,55 @@ const styles = StyleSheet.create({
   instructionsBoxCompact: { marginTop: 4, padding: 4 },
   instructionsTextCompact: { marginBottom: 2 },
   
+  componentsBox: {
+    marginTop: 60,
+    minHeight: 150,
+    borderWidth: 1,
+    borderColor: "#000",
+    padding: 14,
+    backgroundColor: "#f9fafb",
+  },
+  componentsHeading: {
+    fontSize: 11,
+    fontWeight: "bold",
+    marginBottom: 16,
+  },
+  componentOption: {
+    fontSize: 11,
+    marginBottom: 12,
+  },
+  lastPageTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    marginTop: 4,
+  },
+  lastPageFooter: {
+    marginTop: "auto",
+    flexDirection: "row",
+    alignItems: "flex-end",
+    paddingTop: 12,
+  },
+  lastPageFooterCol: {
+    flex: 1,
+    marginRight: 12,
+  },
+  lastPageSignatureCol: {
+    flex: 1.8,
+    marginRight: 12,
+  },
+  lastPageFooterLine: {
+    height: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#000",
+    marginBottom: 4,
+  },
+  lastPageFooterText: {
+    fontSize: 7,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    color: "#1f2937",
+  },
   footerCompact: { paddingTop: 6 },
   signatureLineCompact: { marginBottom: 2 },
   signatureTextCompact: { },
@@ -542,6 +591,76 @@ export const PDFFichasDocument = ({ paginas, versaoAtivaDetalhes, originUrl }: P
           </Page>
         );
       })}
+      {paginas[0] && (
+        <Page
+          key="componentes-curriculares"
+          size="A4"
+          orientation="landscape"
+          style={styles.page}
+          wrap={false}
+        >
+          <View style={styles.headerRow}>
+            <Image src={logoUrl} style={styles.logo} />
+            <View style={styles.headerTextCol}>
+              <Text style={styles.instText}>Instituto Federal</Text>
+              <Text style={styles.subInstText}>Norte de Minas Gerais</Text>
+              <Text style={styles.subInstText}>Campus Januária</Text>
+            </View>
+          </View>
+
+          <View style={styles.turmaInfoBox}>
+            <Text style={styles.requerimentoText}>
+              REQUERIMENTO DE RENOVAÇÃO DE MATRÍCULA
+            </Text>
+            <Text style={styles.cursoText}>
+              COORDENAÇÃO DO CURSO DE {paginas[0].turma.curso_nome}
+            </Text>
+            <Text style={styles.semestreText}>
+              {formatarSemestreInteligente(
+                versaoAtivaDetalhes?.semestre,
+                paginas[0].turma.curso_nome,
+              )}
+            </Text>
+            <Text style={styles.lastPageTitle}>
+              {String(paginas[0].turma.codigo || "").split(/\s+/)[0]} - DEMAIS COMPONENTES CURRICULARES
+            </Text>
+          </View>
+
+          <View style={styles.componentsBox}>
+            <Text style={styles.componentsHeading}>Componente Curricular:</Text>
+            <Text style={styles.componentOption}>
+              (     ) TRABALHO DE CONCLUSÃO DE CURSO / TCC
+            </Text>
+            <Text style={styles.componentOption}>
+              (     ) ESTÁGIO OBRIGATÓRIO
+            </Text>
+            <Text style={[styles.componentOption, { marginBottom: 0 }]}>
+              (     ) ATIVIDADES COMPLEMENTARES / AC
+            </Text>
+          </View>
+
+          <View style={styles.lastPageFooter}>
+            <View style={styles.lastPageFooterCol}>
+              <View style={styles.lastPageFooterLine} />
+              <Text style={styles.lastPageFooterText}>Curso</Text>
+            </View>
+            <View style={styles.lastPageFooterCol}>
+              <View style={styles.lastPageFooterLine} />
+              <Text style={styles.lastPageFooterText}>Turma</Text>
+            </View>
+            <View style={styles.lastPageSignatureCol}>
+              <View style={styles.lastPageFooterLine} />
+              <Text style={[styles.lastPageFooterText, { textAlign: "center" }]}>
+                Assinatura do Acadêmico/Responsável
+              </Text>
+            </View>
+            <View style={[styles.lastPageFooterCol, { marginRight: 0 }]}>
+              <View style={styles.lastPageFooterLine} />
+              <Text style={styles.lastPageFooterText}>Data</Text>
+            </View>
+          </View>
+        </Page>
+      )}
     </Document>
   );
 };

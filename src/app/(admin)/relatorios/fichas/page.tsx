@@ -457,6 +457,86 @@ export default function FichasMatriculaPage() {
     );
   };
 
+  const FolhaComponentesCurriculares = ({ pagina }: { pagina: any }) => {
+    const siglaCurso = String(pagina.turma.codigo || "").split(/\s+/)[0];
+
+    return (
+      <div
+        id="folha-componentes-curriculares"
+        className="bg-white text-black font-sans relative print-page-container border border-gray-300 my-4 shadow-md box-border overflow-hidden p-6"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-center gap-6 mb-2 border-b border-gray-400 pb-1">
+            <img
+              src="/logo-ifnmg.png"
+              alt="Logo IFNMG"
+              className="h-10 w-auto object-contain block"
+            />
+            <div className="text-center">
+              <h1 className="font-black text-xs uppercase leading-tight">
+                Instituto Federal
+              </h1>
+              <h2 className="font-bold text-[11px] uppercase leading-tight">
+                Norte de Minas Gerais
+              </h2>
+              <h3 className="font-bold text-[11px] uppercase leading-tight">
+                Campus Januária
+              </h3>
+            </div>
+          </div>
+
+          <div className="text-center mb-2 flex flex-col text-xs text-gray-900">
+            <h4 className="font-black text-[11px] uppercase tracking-wide">
+              REQUERIMENTO DE RENOVAÇÃO DE MATRÍCULA
+            </h4>
+            <p className="font-bold uppercase text-[10px]">
+              COORDENAÇÃO DO CURSO DE {pagina.turma.curso_nome}
+            </p>
+            <p className="font-bold uppercase text-[10px]">
+              {formatarSemestreInteligente(
+                versaoAtivaDetalhes?.semestre,
+                pagina.turma.curso_nome,
+              )}
+            </p>
+            <p className="font-black text-base mt-1 tracking-wider">
+              {siglaCurso} - DEMAIS COMPONENTES CURRICULARES
+            </p>
+          </div>
+
+          <section className="mt-12 min-h-[52mm] border border-black bg-gray-50 p-4">
+            <h5 className="mb-5 text-sm font-bold">Componente Curricular:</h5>
+            <div className="flex flex-col gap-4 text-sm uppercase">
+              <p>( &nbsp; ) TRABALHO DE CONCLUSÃO DE CURSO / TCC</p>
+              <p>( &nbsp; ) ESTÁGIO OBRIGATÓRIO</p>
+              <p>( &nbsp; ) ATIVIDADES COMPLEMENTARES / AC</p>
+            </div>
+          </section>
+
+          <div className="mt-auto grid grid-cols-[1.1fr_0.7fr_1.8fr_0.7fr] items-end gap-4 pt-10 text-[9px] font-bold uppercase text-gray-800">
+            <div>
+              <div className="h-4 border-b border-black" />
+              <p className="pt-1">Curso</p>
+            </div>
+            <div>
+              <div className="h-4 border-b border-black" />
+              <p className="pt-1">Turma</p>
+            </div>
+            <div>
+              <div className="h-4 border-b border-black" />
+              <p className="pt-1 text-center">
+                Assinatura do Acadêmico/Responsável
+              </p>
+            </div>
+            <div>
+              <div className="h-4 border-b border-black" />
+              <p className="pt-1">Data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   if (carregando && versoes.length === 0) {
     return (
       <div className="flex h-screen items-center justify-center bg-gray-50">
@@ -592,6 +672,9 @@ export default function FichasMatriculaPage() {
               {paginas.map((pagina, index) => (
                 <FolhaMatricula key={pagina.id} pagina={pagina} index={index} />
               ))}
+              {paginas[0] && (
+                <FolhaComponentesCurriculares pagina={paginas[0]} />
+              )}
             </div>
           )}
         </main>
