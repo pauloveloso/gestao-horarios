@@ -219,6 +219,15 @@ export default function HomePage() {
     return "";
   };
 
+  const rotuloModuloSelecionado =
+    filtroModulo === "MODULO_1"
+      ? "1º Módulo (M1)"
+      : filtroModulo === "MODULO_2"
+        ? "2º Módulo (M2)"
+        : filtroModulo === "MODULO_3"
+          ? "3º Módulo (M3)"
+          : "Anual / Semestral";
+
   const infoVersao = versoes.find(
     (v) => String(v.id) === String(versaoSelecionada),
   );
@@ -251,19 +260,10 @@ export default function HomePage() {
       (a: any) =>
         a.dia_semana === diaId &&
         String(a.slot_horario_id) === String(slotId) &&
-        (
-          filtroModulo === "TODOS_HORARIOS"
-            ? true
-            : tipoFiltro === "TURMA"
-            ? (filtroModulo === "INTEGRAL"
-                ? (a.modulo || "INTEGRAL") === "INTEGRAL"
-                : (a.modulo || "INTEGRAL") === filtroModulo ||
-                  (a.modulo || "INTEGRAL") === "INTEGRAL")
-            : (filtroModulo === "INTEGRAL"
-                ? true
-                : (a.modulo || "INTEGRAL") === filtroModulo ||
-                  (a.modulo || "INTEGRAL") === "INTEGRAL")
-        ) &&
+        (filtroModulo === "INTEGRAL"
+          ? (a.modulo || "INTEGRAL") === "INTEGRAL"
+          : (a.modulo || "INTEGRAL") === filtroModulo ||
+            (a.modulo || "INTEGRAL") === "INTEGRAL") &&
         (tipoFiltro === "TURMA"
           ? String(a.turma_id) === String(idSelecionado)
           : tipoFiltro === "PROFESSOR"
@@ -276,12 +276,10 @@ export default function HomePage() {
       (a: any) =>
         a.dia_semana === diaId &&
         String(a.slot_horario_id) === String(slotId) &&
-        (filtroModulo === "TODOS_HORARIOS" ||
-          (tipoFiltro === "TURMA" && filtroModulo === "INTEGRAL"
-            ? (a.modulo || "INTEGRAL") === "INTEGRAL"
-            : filtroModulo === "INTEGRAL" ||
-              (a.modulo || "INTEGRAL") === filtroModulo ||
-              (a.modulo || "INTEGRAL") === "INTEGRAL")) &&
+        (filtroModulo === "INTEGRAL"
+          ? (a.modulo || "INTEGRAL") === "INTEGRAL"
+          : (a.modulo || "INTEGRAL") === filtroModulo ||
+            (a.modulo || "INTEGRAL") === "INTEGRAL") &&
         (tipoFiltro === "TURMA"
           ? String(a.turma_id) === String(idSelecionado)
           : true),
@@ -291,17 +289,10 @@ export default function HomePage() {
 
   const aulasDoFiltro = dados.aulas.filter((a: any) => {
     const matchModulo =
-      filtroModulo === "TODOS_HORARIOS"
-        ? true
-        : tipoFiltro === "TURMA"
-        ? (filtroModulo === "INTEGRAL"
-            ? (a.modulo || "INTEGRAL") === "INTEGRAL"
-            : (a.modulo || "INTEGRAL") === filtroModulo ||
-              (a.modulo || "INTEGRAL") === "INTEGRAL")
-        : (filtroModulo === "INTEGRAL"
-            ? true
-            : (a.modulo || "INTEGRAL") === filtroModulo ||
-              (a.modulo || "INTEGRAL") === "INTEGRAL");
+      filtroModulo === "INTEGRAL"
+        ? (a.modulo || "INTEGRAL") === "INTEGRAL"
+        : (a.modulo || "INTEGRAL") === filtroModulo ||
+          (a.modulo || "INTEGRAL") === "INTEGRAL";
     if (!matchModulo) return false;
     if (tipoFiltro === "TURMA")
       return String(a.turma_id) === String(idSelecionado);
@@ -505,13 +496,12 @@ export default function HomePage() {
                   ? "bg-white text-green-800 cursor-pointer hover:border-green-300"
                   : "bg-green-900/40 text-green-500 cursor-not-allowed opacity-60"
               }`}
-              title={habilitarFiltroModulo ? "Filtrar por Módulo / Trimestre" : "Disponível apenas para turmas de cursos Integrados"}
+              title={habilitarFiltroModulo ? "Filtrar por Módulo" : "Disponível apenas para turmas de cursos Integrados"}
             >
               <option value="INTEGRAL">Anual / Semestral</option>
-              <option value="MODULO_1">1º Trimestre (M1)</option>
-              <option value="MODULO_2">2º Trimestre (M2)</option>
-              <option value="MODULO_3">3º Trimestre (M3)</option>
-              <option value="TODOS_HORARIOS">Todos os horários</option>
+              <option value="MODULO_1">1º Módulo (M1)</option>
+              <option value="MODULO_2">2º Módulo (M2)</option>
+              <option value="MODULO_3">3º Módulo (M3)</option>
             </select>
 
             <div className="flex gap-2 w-full xl:w-auto mt-4 xl:mt-0">
@@ -552,7 +542,7 @@ export default function HomePage() {
           <div className="bg-white p-4">
             <div className="text-center py-4 bg-white border-b border-gray-400 mb-4">
               <h2 className="text-2xl font-black text-black uppercase tracking-wide">
-                IFNMG - Campus Januária | Quadro de Horário
+                IFNMG - Campus Januária | Quadro de Horário — {rotuloModuloSelecionado}
               </h2>
               <h3 className="text-xl font-bold text-black uppercase mt-1">
                 {obterTituloGrade()}
@@ -746,11 +736,11 @@ export default function HomePage() {
 
                                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 leading-tight uppercase mt-0.5">
                                                 {aula.modulo === "MODULO_1"
-                                                  ? "1º Trim"
+                                                  ? "1º Módulo"
                                                   : aula.modulo === "MODULO_2"
-                                                    ? "2º Trim"
+                                                    ? "2º Módulo"
                                                     : aula.modulo === "MODULO_3"
-                                                      ? "3º Trim"
+                                                      ? "3º Módulo"
                                                       : "Anual / Semestral"}
                                               </span>
                                             </div>
